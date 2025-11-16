@@ -1,7 +1,10 @@
 import { addAnecdote } from "../requests"
 import { useQueryClient, useMutation } from "@tanstack/react-query"
+import { useContext } from "react"
+import NotificationContext from "../notificationContext"
 
 const AnecdoteForm = () => {
+  const { setNotification } = useContext(NotificationContext)
   const queryClient = useQueryClient()
 
   const newAnecdoteMutation = useMutation({
@@ -10,6 +13,9 @@ const AnecdoteForm = () => {
       const anecdotes = queryClient.getQueryData(['anecdotes'])
       queryClient.setQueryData(['anecdotes'], anecdotes.concat(newAnecdote)
       )
+    },
+    onError: (error) => {
+      setNotification(error.message)
     }
   })
 
@@ -18,6 +24,7 @@ const AnecdoteForm = () => {
     const content = event.target.anecdote.value
     event.target.anecdote.value = ''
     newAnecdoteMutation.mutate({ content, votes: 0 })
+    setNotification(`anecdote: "${content}" created.`)
   }
 
   return (

@@ -2,8 +2,11 @@ import AnecdoteForm from './components/AnecdoteForm'
 import Notification from './components/Notification'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { getAnecdotes, voteAnecdote } from './requests'
+import { useContext } from 'react'
+import NotificationContext from './notificationContext'
 
 const App = () => {
+  const { setNotification } = useContext(NotificationContext)
   const queryClient = useQueryClient()
 
   const voteAnedoteMutation = useMutation({
@@ -17,6 +20,7 @@ const App = () => {
 
   const handleVote = (anecdote) => {
     voteAnedoteMutation.mutate({...anecdote, votes: anecdote.votes +1})
+    setNotification(`Voted anecdote: "${anecdote.content}"`)
   }
 
   const result = useQuery({
@@ -34,6 +38,10 @@ const App = () => {
 
   if (result.isError) {
     return <div>Anecdote server not available due to problems in server</div>
+  }
+
+  if (result.error === 'too short anecdote, must have length 5 or more') {
+    console.log('keksin tämän')
   }
 
   const anecdotes = result.data
